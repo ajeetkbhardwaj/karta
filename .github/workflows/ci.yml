@@ -23,9 +23,6 @@ jobs:
           - os: macos-latest
             tui: "ON"
             artifact-name: karta-macos-tui
-          - os: macos-latest
-            tui: "OFF"
-            artifact-name: karta-macos-no-tui
           - os: windows-latest
             tui: "OFF"
             artifact-name: karta-windows-no-tui
