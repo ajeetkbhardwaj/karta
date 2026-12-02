@@ -75,8 +75,8 @@ jobs:
         with:
           name: ${{ matrix.artifact-name }}
           path: |
-            build/karta*
-            build/*/karta*
+            build/karta
+            build/*/karta.exe
           if-no-files-found: warn
 
   lint:
