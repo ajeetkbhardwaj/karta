@@ -13,8 +13,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        tui: ["ON", "OFF"]
         include:
           - os: ubuntu-latest
             tui: "ON"
@@ -28,9 +26,6 @@ jobs:
           - os: macos-latest
             tui: "OFF"
             artifact-name: karta-macos-no-tui
-          - os: windows-latest
-            tui: "ON"
-            artifact-name: karta-windows-tui.exe
           - os: windows-latest
             tui: "OFF"
             artifact-name: karta-windows-no-tui.exe

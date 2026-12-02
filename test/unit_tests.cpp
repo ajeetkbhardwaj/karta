@@ -232,7 +232,7 @@ void test_provider_table() {
 }
 
 void test_tool_execution() {
-  ToolContext ctx{"/tmp"};
+  ToolContext ctx{fs::temp_directory_path().string()};
   auto tools = builtin_tools();
 
   // Test bash via tool definition
@@ -293,7 +293,7 @@ void test_tool_execution() {
 void test_json_mode_events() {
   AgentOptions opts;
   opts.model = resolve_model_spec("openai", "gpt-4o-mini", "test-key");
-  opts.cwd = "/tmp";
+  opts.cwd = fs::temp_directory_path().string();
   opts.tools = builtin_tools();
 
   std::vector<AgentEvent> events;
