@@ -28,7 +28,7 @@ jobs:
             artifact-name: karta-macos-no-tui
           - os: windows-latest
             tui: "OFF"
-            artifact-name: karta-windows-no-tui.exe
+            artifact-name: karta-windows-no-tui
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -43,11 +43,6 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           brew install openssl@3 ncurses cmake pkg-config
-
-      - name: Install dependencies (Windows)
-        if: runner.os == 'Windows'
-        run: |
-          choco install cmake openssl --no-progress
 
       - name: Configure (Unix)
         if: runner.os != 'Windows'
@@ -65,8 +60,9 @@ jobs:
         run: |
           $root = @("C:\Program Files\OpenSSL-Win64", "C:\Program Files\OpenSSL") |
             Where-Object { Test-Path $_ } | Select-Object -First 1
-          if (-not $root) { throw "OpenSSL not found" }
-          cmake -S . -B build -DKARTA_BUILD_TUI=${{ matrix.tui }} -DKARTA_BUILD_TESTS=ON -DOPENSSL_ROOT_DIR="$root"
+          $cmakeArgs = @("-S", ".", "-B", "build", "-DKARTA_BUILD_TUI=${{ matrix.tui }}", "-DKARTA_BUILD_TESTS=ON")
+          if ($root) { $cmakeArgs += "-DOPENSSL_ROOT_DIR=$root" }
+          cmake @cmakeArgs
 
       - name: Build
         run: cmake --build build --config Release -j4
@@ -78,7 +74,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact-name }}
-          path: build/karta*
+          path: |
+            build/karta*
+            build/*/karta*
           if-no-files-found: warn
 
   lint:
@@ -94,25 +92,3 @@ jobs:
       - name: Run clang-format check
         run: |
           find . -name '*.cpp' -o -name '*.h' -o -name '*.hpp' | xargs clang-format --dry-run --Werror
-
-  format:
-    name: Format
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install clang-format
-        run: pip install clang-format==18.1.8
-      - name: Run clang-format
-        run: |
-          find . -name '*.cpp' -o -name '*.h' -o -name '*.hpp' | xargs clang-format -i
-      - name: Check for changes
-        run: |
-          if ! git diff --quiet; then
-            echo "Code is not formatted. Please run clang-format locally."
-            git diff
-            exit 1
-          fi
