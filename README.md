@@ -30,7 +30,50 @@ brew install karta
 
 Windows: download the release zip, extract `karta.exe`, and add it to `PATH`.
 
-Unix release binaries include the TUI; Linux requires `libncursesw` at runtime.
+### Runtime requirements (prebuilt binaries)
+
+The release binaries are dynamically linked against the libraries below. These are separate from the [build requirements](#requirements).
+
+**Linux**
+
+- OpenSSL 3 runtime: `libssl.so.3` and `libcrypto.so.3`
+- ncursesw (TUI builds): `libncursesw.so.6` and `libtinfo.so.6`
+- `libstdc++.so.6` (included with standard distributions)
+
+```bash
+# Debian / Ubuntu
+sudo apt-get install -y libssl3 libncursesw6
+
+# Fedora
+sudo dnf install -y openssl-libs ncurses-libs
+
+# Arch
+sudo pacman -S openssl ncurses
+```
+
+Distributions that only provide OpenSSL 1.1 (for example Ubuntu 20.04) are not supported by the prebuilt binaries.
+
+**macOS**
+
+The binaries link against Homebrew OpenSSL, so it must be installed:
+
+```bash
+brew install openssl@3
+```
+
+- Apple Silicon binaries use `/opt/homebrew/opt/openssl@3`
+- Intel binaries use `/usr/local/opt/openssl@3`
+
+ncurses ships with macOS and needs no extra installation.
+
+**Windows**
+
+`karta.exe` requires OpenSSL 3 and the Microsoft Visual C++ runtime. Neither is bundled in the release zip:
+
+- `libssl-3-x64.dll` and `libcrypto-3-x64.dll` (OpenSSL 3)
+- `MSVCP140.dll`, `VCRUNTIME140.dll`, and `VCRUNTIME140_1.dll` (Visual C++ Redistributable)
+
+Install the Microsoft Visual C++ Redistributable and an OpenSSL 3 distribution, then make sure the OpenSSL `bin` directory is on `PATH`.
 
 ## Clone the repository
 
@@ -63,7 +106,7 @@ sudo apt-get install -y build-essential cmake pkg-config libncursesw5-dev libssl
 
 ### Windows
 
-Use a modern MSVC or MinGW environment and install `pdcurses` if building the TUI.
+Use a modern MSVC or MinGW environment with CMake and OpenSSL. The TUI is not supported on Windows; `karta.exe` builds and runs in CLI mode.
 
 ## Build
 
