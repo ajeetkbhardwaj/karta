@@ -21,12 +21,7 @@ Linux/macOS (verifies the release checksum):
 curl -fsSL https://raw.githubusercontent.com/ajeetkbhardwaj/karta/main/install.sh | sh
 ```
 
-Homebrew:
-
-```bash
-brew tap ajeetkbhardwaj/tap
-brew install karta
-```
+Homebrew packaging is not published yet, so `brew tap ajeetkbhardwaj/tap` will fail. Use the install script above or download a binary from the releases page.
 
 Windows: download the release zip, extract `karta.exe`, and add it to `PATH`.
 

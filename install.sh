@@ -53,8 +53,14 @@ case "$arch" in
 esac
 
 if [ -z "${KARTA_VERSION:-}" ]; then
-  KARTA_VERSION="$(download "https://api.github.com/repos/${REPO}/releases/latest" \
-    | grep '"tag_name"' | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')"
+  latest_url="https://github.com/${REPO}/releases/latest"
+  if command -v curl >/dev/null 2>&1; then
+    resolved="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$latest_url" || true)"
+  else
+    resolved="$(wget --spider --server-response "$latest_url" 2>&1 \
+      | awk 'tolower($1) == "location:" { loc = $2 } END { print loc }')"
+  fi
+  KARTA_VERSION="$(printf '%s' "$resolved" | tr -d '\r' | sed -E 's#.*/tag/##')"
   [ -n "$KARTA_VERSION" ] || err "could not determine the latest release"
 fi
 
@@ -109,6 +115,15 @@ else
 fi
 
 info "Installed ${BINARY} to ${install_dir}/${BINARY}"
+
+if ! "${install_dir}/${BINARY}" --version >/dev/null 2>&1; then
+  info "warning: ${BINARY} failed to run; a runtime library is probably missing."
+  case "$os" in
+    linux) info "  install OpenSSL 3 and ncursesw, e.g.: sudo apt-get install -y libssl3 libncursesw6" ;;
+    macos) info "  install OpenSSL 3: brew install openssl@3" ;;
+  esac
+fi
+
 case ":${PATH}:" in
   *":${install_dir}:"*) ;;
   *) info "Add it to your PATH: export PATH=\"${install_dir}:\$PATH\"" ;;
